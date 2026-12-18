@@ -1,5 +1,7 @@
 # dbplyr (development version)
 
+* `floor_date()` now works with its default `unit` argument on PostgreSQL, Redshift, MySQL, and MariaDB backends (@greglum).
+
 # dbplyr 2.6.1
 
 ## Bug fixes

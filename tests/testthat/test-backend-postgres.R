@@ -141,6 +141,7 @@ test_that("custom lubridate functions translated correctly", {
   expect_translation(con, days(1), "MAKE_INTERVAL(days => 1)")
   expect_translation(con, months(1), "MAKE_INTERVAL(months => 1)")
 
+  expect_translation(con, floor_date(x), "DATE_TRUNC('second', \"x\")")
   expect_translation(con, floor_date(x, "month"), "DATE_TRUNC('month', \"x\")")
   expect_translation(con, floor_date(x, "week"), "DATE_TRUNC('week', \"x\")")
 })

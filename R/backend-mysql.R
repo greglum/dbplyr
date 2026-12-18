@@ -220,7 +220,7 @@ sql_translation.sql_dialect_mariadb <- function(con) {
       },
 
       # No DATE_TRUNC() in MySQL/MariaDB, so emulate with date arithmetic
-      floor_date = function(x, unit = "seconds") {
+      floor_date = function(x, unit = "second") {
         unit <- arg_match(
           unit,
           c(

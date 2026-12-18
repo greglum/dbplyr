@@ -274,7 +274,7 @@ sql_translation.sql_dialect_postgres <- function(con) {
       years = function(x) postgres_period(x, "years"),
 
       # https://www.postgresql.org/docs/current/functions-datetime.html#FUNCTIONS-DATETIME-TRUNC
-      floor_date = function(x, unit = "seconds") {
+      floor_date = function(x, unit = "second") {
         unit <- arg_match(
           unit,
           c(

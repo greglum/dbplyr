@@ -83,6 +83,11 @@ test_that("custom lubridate functions translated correctly", {
 
   expect_translation(
     con,
+    floor_date(x),
+    "`x` - INTERVAL MICROSECOND(`x`) MICROSECOND"
+  )
+  expect_translation(
+    con,
     floor_date(x, "second"),
     "`x` - INTERVAL MICROSECOND(`x`) MICROSECOND"
   )
