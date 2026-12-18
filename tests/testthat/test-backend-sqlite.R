@@ -149,3 +149,20 @@ test_that("db_col_types() returns column types (#1821)", {
   DBI::dbExecute(con, "ATTACH DATABASE ':memory:' AS aux")
   DBI::dbExecute(con, "CREATE TABLE aux.df (a INTEGER, b TEXT)")
 })
+
+test_that("str_ends() only looks at the end of the string", {
+  mf <- local_memdb_frame(x = c("abxab", "a", "cab", "abc", "AB", "", NA))
+
+  out <- mf |>
+    transmute(
+      ends = str_ends(x, fixed("ab")),
+      negated = str_ends(x, fixed("ab"), negate = TRUE),
+      empty = str_ends(x, fixed("")),
+      product = str_ends(x, fixed("ab")) * 1L
+    ) |>
+    collect()
+  expect_equal(out$ends, c(1, 0, 1, 0, 0, 0, NA))
+  expect_equal(out$negated, c(0, 1, 0, 1, 1, 1, NA))
+  expect_equal(out$empty, c(1, 1, 1, 1, 1, 1, NA))
+  expect_equal(out$product, out$ends)
+})

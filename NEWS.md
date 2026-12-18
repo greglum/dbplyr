@@ -1,5 +1,7 @@
 # dbplyr (development version)
 
+* SQLite: `str_ends()` now gives correct results when the pattern occurs more than once or is longer than the string (@greglum).
+
 # dbplyr 2.6.1
 
 ## Bug fixes

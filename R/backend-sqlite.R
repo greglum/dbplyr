@@ -145,6 +145,22 @@ sql_translation.sql_dialect_sqlite <- function(con) {
         )
       },
 
+      str_ends = function(string, pattern, negate = FALSE) {
+        # INSTR() only finds the first match, so compare the end of the string
+        sql_str_pattern_switch(
+          string = string,
+          pattern = {{ pattern }},
+          negate = negate,
+          f_fixed = function(string, pattern, negate = FALSE) {
+            pattern <- unclass(pattern)
+            op <- if (negate) "!=" else "="
+            sql_glue(
+              "(SUBSTR({string}, LENGTH({string}) - LENGTH({pattern}) + 1) {.sql op} {pattern})"
+            )
+          }
+        )
+      },
+
       # lubridate,
       today = function() {
         sql_glue("DATE('now')")
