@@ -15,6 +15,15 @@ test_that("adbc_vendor_to_dialect falls back to ODBC for unknown vendors", {
   expect_s3_class(adbc_vendor_to_dialect("Unknown"), "sql_dialect_odbc")
 })
 
+test_that("isoyear() doesn't use ISOYEAR, which CrateDB doesn't support", {
+  con <- adbc_vendor_to_dialect("CrateDB")
+  expect_translation(
+    con,
+    isoyear(x),
+    "EXTRACT(YEAR FROM DATE_TRUNC('week', \"x\") + INTERVAL '3 days')"
+  )
+})
+
 test_that("sql_dialect.AdbiConnection queries the live driver", {
   skip_if_not_installed("adbi")
   skip_if_not_installed("adbcdrivermanager")

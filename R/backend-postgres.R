@@ -261,8 +261,12 @@ sql_translation.sql_dialect_postgres <- function(con) {
           sql_glue("EXTRACT(QUARTER FROM {x})")
         }
       },
+      # An ISO week belongs to the year of its Thursday. Not all databases that
+      # use this dialect support EXTRACT(ISOYEAR), e.g. CrateDB.
       isoyear = function(x) {
-        sql_glue("EXTRACT(ISOYEAR FROM {x})")
+        sql_glue(
+          "EXTRACT(YEAR FROM DATE_TRUNC('week', {x}) + INTERVAL '3 days')"
+        )
       },
 
       seconds = function(x) postgres_period(x, "secs"),

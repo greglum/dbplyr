@@ -108,11 +108,6 @@ sql_translation.sql_dialect_redshift <- function(con) {
       },
 
       # lubridate -------------------------------------------------------------
-      # ISOYEAR is not a documented Redshift date part
-      # https://docs.aws.amazon.com/redshift/latest/dg/r_Dateparts_for_datetime_functions.html
-      isoyear = function(x) {
-        sql_glue("EXTRACT(YEAR FROM {x})")
-      },
       seconds = function(x) redshift_period(x, "seconds"),
       minutes = function(x) redshift_period(x, "minutes"),
       hours = function(x) redshift_period(x, "hours"),

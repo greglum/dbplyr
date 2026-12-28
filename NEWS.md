@@ -1,6 +1,6 @@
 # dbplyr (development version)
 
-* `isoyear()` now returns the ISO 8601 week-numbering year on PostgreSQL, instead of the calendar year (@greglum).
+* `isoyear()` now returns the ISO 8601 week-numbering year on PostgreSQL and Redshift, instead of the calendar year (@greglum).
 
 # dbplyr 2.6.1
 
