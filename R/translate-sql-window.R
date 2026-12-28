@@ -144,60 +144,74 @@ win_rank <- function(f, empty_order = FALSE) {
   check_bool(empty_order)
 
   function(order = NULL) {
-    group <- win_current_group()
-    order <- unwrap_order_expr(enexpr(order), f = f)
-    con <- sql_current_con()
-
-    if (!is_null(order)) {
-      order_over <- translate_sql_(order, con = con)
-
-      # Ensuring NULLs get a NULL rank in SQL requires two pieces:
-      # * We need to ensure that a NULL gets a rank of NULL. We can't do this
-      #   inside of RANK() so we use a CASE WHEN outside of it
-      # * We need to ensure those NULLs don't affect the ranks of other
-      #   values. We do this by PARTITIONING the NULLs into their own bucket
-      #   (NULLS LAST is not yet widely supported)
-
-      order_symbols <- purrr::map_if(
-        order,
-        \(x) is_call(x, "desc", n = 1L),
-        \(x) call_args(x)[[1L]]
-      )
-
-      is_na_exprs <- purrr::map(order_symbols, \(sym) expr(is.na(!!sym)))
-      is_missing <- purrr::reduce(is_na_exprs, function(lhs, rhs) {
-        call2("|", lhs, rhs)
-      })
-      # e.g. X IS NULL OR Y IS NULL
-      not_missing <- call2("!", is_missing)
-
-      cond <- translate_sql(
-        (case_when(!!is_missing ~ 1L, TRUE ~ 0L)),
-        con = con
-      )
-      group <- sql(group, cond)
-    } else {
-      order_over <- win_current_order()
-      if (empty_order & is_empty(order_over)) {
-        # For certain backends (e.g., Snowflake), need a subquery that returns
-        # a constant to work if no ordering is specified
-        # https://stackoverflow.com/questions/44105691/row-number-without-order-by
-        order_over <- sql("(SELECT NULL)")
-      }
-    }
-
-    rank_sql <- win_over(
+    win_rank_over(
       sql_glue("{.sql f}()"),
-      partition = group,
-      order = order_over,
-      frame = win_current_frame()
+      order = unwrap_order_expr(enexpr(order), f = f),
+      frame = win_current_frame(),
+      empty_order = empty_order
+    )
+  }
+}
+
+# `order` is a list of expressions, as returned by `unwrap_order_expr()`
+win_rank_over <- function(
+  rank_expr,
+  order = NULL,
+  frame = NULL,
+  empty_order = FALSE
+) {
+  group <- win_current_group()
+  con <- sql_current_con()
+
+  if (!is_null(order)) {
+    order_over <- translate_sql_(order, con = con)
+
+    # Ensuring NULLs get a NULL rank in SQL requires two pieces:
+    # * We need to ensure that a NULL gets a rank of NULL. We can't do this
+    #   inside of RANK() so we use a CASE WHEN outside of it
+    # * We need to ensure those NULLs don't affect the ranks of other
+    #   values. We do this by PARTITIONING the NULLs into their own bucket
+    #   (NULLS LAST is not yet widely supported)
+
+    order_symbols <- purrr::map_if(
+      order,
+      \(x) is_call(x, "desc", n = 1L),
+      \(x) call_args(x)[[1L]]
     )
 
-    if (is_null(order)) {
-      rank_sql
-    } else {
-      translate_sql(case_when(!!not_missing ~ !!rank_sql), con = con)
+    is_na_exprs <- purrr::map(order_symbols, \(sym) expr(is.na(!!sym)))
+    is_missing <- purrr::reduce(is_na_exprs, function(lhs, rhs) {
+      call2("|", lhs, rhs)
+    })
+    # e.g. X IS NULL OR Y IS NULL
+    not_missing <- call2("!", is_missing)
+
+    cond <- translate_sql(
+      (case_when(!!is_missing ~ 1L, TRUE ~ 0L)),
+      con = con
+    )
+    group <- sql(group, cond)
+  } else {
+    order_over <- win_current_order()
+    if (empty_order & is_empty(order_over)) {
+      # For certain backends (e.g., Snowflake), need a subquery that returns
+      # a constant to work if no ordering is specified
+      # https://stackoverflow.com/questions/44105691/row-number-without-order-by
+      order_over <- sql("(SELECT NULL)")
     }
+  }
+
+  rank_sql <- win_over(
+    rank_expr,
+    partition = group,
+    order = order_over,
+    frame = frame
+  )
+
+  if (is_null(order)) {
+    rank_sql
+  } else {
+    translate_sql(case_when(!!not_missing ~ !!rank_sql), con = con)
   }
 }
 

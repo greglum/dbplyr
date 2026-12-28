@@ -65,7 +65,22 @@ test_that("cumulative windows warn if no order", {
 
 test_that("ntile always casts to integer", {
   con <- dialect_ansi()
-  expect_translation(con, ntile(x, 10.5), "NTILE(10) OVER (ORDER BY \"x\")")
+  expect_translation_snapshot(con, ntile(x, 10.5))
+})
+
+test_that("ntile ignores the window frame", {
+  con <- dialect_ansi()
+  expect_equal(
+    translate_sql(ntile(x, 2), con = con, vars_frame = c(-1, 0)),
+    translate_sql(ntile(x, 2), con = con)
+  )
+  expect_translation(
+    con,
+    ntile(NULL, 2),
+    "NTILE(2) OVER (ORDER BY \"y\")",
+    vars_order = "y",
+    vars_frame = c(-1, 0)
+  )
 })
 
 test_that("first, last, and nth translated to _value", {
@@ -136,6 +151,23 @@ test_that("win_rank() correctly handles missing values", {
   # Need to test both asc and desc because NULLs can end up in different place
   expect_equal(out |> pull(asc), c(1, 1, 3, NA))
   expect_equal(out |> pull(desc), c(2, 2, 1, NA))
+})
+
+test_that("ntile() correctly handles missing values", {
+  db <- local_memdb_frame(
+    "df_ntile",
+    g = c(1, 1, 1, 1, 1, 1, 2, 2, 2),
+    x = c(10, 20, 30, 40, NA, NA, 1, 2, NA),
+    id = 1:9
+  )
+  out <- db |>
+    group_by(g) |>
+    mutate(asc = ntile(x, 2), desc = ntile(desc(x), 2)) |>
+    arrange(id) |>
+    collect()
+
+  expect_equal(out$asc, c(1, 1, 2, 2, NA, NA, 1, 2, NA))
+  expect_equal(out$desc, c(2, 2, 1, 1, NA, NA, 2, 1, NA))
 })
 
 test_that("win_rank works in both directions", {

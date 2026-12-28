@@ -1,5 +1,7 @@
 # dbplyr (development version)
 
+* `ntile()` now returns `NA` for missing values, and no longer counts them when assigning the other rows to buckets, matching `dplyr::ntile()` (@greglum).
+
 # dbplyr 2.6.1
 
 ## Bug fixes

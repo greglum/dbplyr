@@ -1,3 +1,12 @@
+# ntile always casts to integer
+
+    Code
+      translate_sql(ntile(x, 10.5), con = con)
+    Output
+      <SQL> CASE
+      WHEN (NOT(("x" IS NULL))) THEN NTILE(10) OVER (PARTITION BY (CASE WHEN (("x" IS NULL)) THEN 1 ELSE 0 END) ORDER BY "x")
+      END
+
 # frame is checked
 
     Code
