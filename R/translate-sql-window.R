@@ -153,14 +153,40 @@ win_rank <- function(f, empty_order = FALSE) {
   }
 }
 
+# NTILE() doesn't support a window frame
+win_ntile <- function(x, n) {
+  check_required(x)
+  n <- as.integer(n)
+  ntile_sql <- sql_glue("NTILE({n})")
+  group <- win_current_group()
+  order <- enexpr(x)
+
+  if (is_call(order, c("tibble", "data.frame"))) {
+    order <- unwrap_order_expr(order, f = "ntile")
+  } else if (is.sql(order) || length(x) == 0) {
+    # Literal SQL can include a direction, so we can't check it for NULLs
+    return(win_over(ntile_sql, group, x %||% win_current_order()))
+  } else if (is.sql(x)) {
+    order <- list(order)
+  } else {
+    # Unlike win_rank(), strings and c() are column names
+    order <- lapply(as_ident_or_sql(x), ident)
+  }
+
+  if (!is_null(group) && !is.sql(group)) {
+    group <- sql_escape_ident(sql_current_con(), group)
+  }
+  win_rank_over(ntile_sql, order = order, group = group)
+}
+
 # `order` is a list of expressions, as returned by `unwrap_order_expr()`
 win_rank_over <- function(
   rank_expr,
   order = NULL,
   frame = NULL,
-  empty_order = FALSE
+  empty_order = FALSE,
+  group = win_current_group()
 ) {
-  group <- win_current_group()
   con <- sql_current_con()
 
   if (!is_null(order)) {

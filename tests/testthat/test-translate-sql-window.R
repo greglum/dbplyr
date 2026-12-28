@@ -83,6 +83,31 @@ test_that("ntile ignores the window frame", {
   )
 })
 
+test_that("ntile orders by strings, c(), and literal SQL", {
+  con <- dialect_ansi()
+  expect_equal(
+    translate_sql(ntile("x", 2), con = con),
+    translate_sql(ntile(x, 2), con = con)
+  )
+  expect_equal(
+    translate_sql(ntile(c(x, y), 2), con = con),
+    translate_sql(ntile(tibble(x, y), 2), con = con)
+  )
+  expect_translation(
+    con,
+    ntile(!!sql("x DESC"), 2),
+    "NTILE(2) OVER (ORDER BY x DESC)"
+  )
+})
+
+test_that("ntile quotes group names but not SQL", {
+  con <- dialect_ansi()
+  expect_equal(
+    translate_sql(ntile(x, 2), con = con, vars_group = "group name"),
+    translate_sql(ntile(x, 2), con = con, vars_group = sql('"group name"'))
+  )
+})
+
 test_that("first, last, and nth translated to _value", {
   con <- dialect_ansi()
   expect_translation(con, first(x), "FIRST_VALUE(\"x\") OVER ()")

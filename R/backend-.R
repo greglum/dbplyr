@@ -540,15 +540,7 @@ base_win <- sql_translator(
   dense_rank = win_rank("DENSE_RANK"),
   percent_rank = win_rank("PERCENT_RANK"),
   cume_dist = win_rank("CUME_DIST"),
-  ntile = function(x, n) {
-    check_required(x)
-    n <- as.integer(n)
-    # NTILE() doesn't support a window frame
-    win_rank_over(
-      sql_glue("NTILE({n})"),
-      order = unwrap_order_expr(enexpr(x), f = "ntile")
-    )
-  },
+  ntile = win_ntile,
 
   # Variants that take more arguments
   first = function(x, order_by = NULL, na_rm = FALSE) {
