@@ -127,7 +127,7 @@ test_that("custom lubridate functions translated correctly", {
     error = TRUE,
     translate_sql(quarter(x, fiscal_start = 2), con = con)
   )
-  expect_translation(con, isoyear(x), "EXTRACT(YEAR FROM \"x\")")
+  expect_translation(con, isoyear(x), "EXTRACT(ISOYEAR FROM \"x\")")
 
   expect_translation(con, seconds(x), "MAKE_INTERVAL(secs => \"x\")")
   expect_translation(

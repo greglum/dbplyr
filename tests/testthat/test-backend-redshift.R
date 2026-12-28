@@ -90,6 +90,11 @@ test_that("copy_inline uses UNION ALL", {
   })
 })
 
+test_that("isoyear() doesn't use the PostgreSQL-only ISOYEAR date part", {
+  con <- dialect_redshift()
+  expect_translation(con, isoyear(x), 'EXTRACT(YEAR FROM "x")')
+})
+
 test_that("lubridate period functions translated correctly", {
   con <- dialect_redshift()
 

@@ -262,7 +262,7 @@ sql_translation.sql_dialect_postgres <- function(con) {
         }
       },
       isoyear = function(x) {
-        sql_glue("EXTRACT(YEAR FROM {x})")
+        sql_glue("EXTRACT(ISOYEAR FROM {x})")
       },
 
       seconds = function(x) postgres_period(x, "secs"),
