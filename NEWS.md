@@ -1,5 +1,7 @@
 # dbplyr (development version)
 
+* `month()` and `wday()` no longer pad full month and weekday names with spaces on PostgreSQL and Redshift (@greglum).
+
 # dbplyr 2.6.1
 
 ## Bug fixes

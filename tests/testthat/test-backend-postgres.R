@@ -110,6 +110,11 @@ test_that("custom lubridate functions translated correctly", {
 
   expect_translation(con, day(x), "EXTRACT(DAY FROM \"x\")")
   expect_translation(con, mday(x), "EXTRACT(DAY FROM \"x\")")
+  expect_translation(
+    con,
+    wday(x, label = TRUE, abbr = FALSE),
+    "RTRIM(TO_CHAR(\"x\", 'Day'))"
+  )
   expect_translation(con, yday(x), "EXTRACT(DOY FROM \"x\")")
   expect_translation(
     con,
@@ -117,6 +122,11 @@ test_that("custom lubridate functions translated correctly", {
     "FLOOR((EXTRACT(DOY FROM \"x\") - 1) / 7) + 1"
   )
   expect_translation(con, isoweek(x), "EXTRACT(WEEK FROM \"x\")")
+  expect_translation(
+    con,
+    month(x, label = TRUE, abbr = FALSE),
+    "RTRIM(TO_CHAR(\"x\", 'Month'))"
+  )
   expect_translation(con, quarter(x), "EXTRACT(QUARTER FROM \"x\")")
   expect_translation(
     con,

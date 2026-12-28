@@ -222,7 +222,7 @@ sql_translation.sql_dialect_postgres <- function(con) {
           offset <- as.integer(7 - week_start)
           sql_glue("EXTRACT('dow' FROM DATE({x}) + {offset}) + 1")
         } else if (label && !abbr) {
-          sql_glue("TO_CHAR({x}, 'Day')")
+          sql_glue("RTRIM(TO_CHAR({x}, 'Day'))")
         } else if (label && abbr) {
           sql_glue("SUBSTR(TO_CHAR({x}, 'Day'), 1, 3)")
         } else {
@@ -245,7 +245,7 @@ sql_translation.sql_dialect_postgres <- function(con) {
           if (abbr) {
             sql_glue("TO_CHAR({x}, 'Mon')")
           } else {
-            sql_glue("TO_CHAR({x}, 'Month')")
+            sql_glue("RTRIM(TO_CHAR({x}, 'Month'))")
           }
         }
       },
