@@ -91,7 +91,7 @@ test_that("ntile orders by strings, c(), and literal SQL", {
   )
   expect_equal(
     translate_sql(ntile(c(x, y), 2), con = con),
-    translate_sql(ntile(tibble(x, y), 2), con = con)
+    translate_sql(ntile(tibble(key = x, y), 2), con = con)
   )
   expect_translation(
     con,

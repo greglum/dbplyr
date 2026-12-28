@@ -162,7 +162,7 @@ win_ntile <- function(x, n) {
   order <- enexpr(x)
 
   if (is_call(order, c("tibble", "data.frame"))) {
-    order <- unwrap_order_expr(order, f = "ntile")
+    order <- unname(unwrap_order_expr(order, f = "ntile"))
   } else if (is.sql(order) || length(x) == 0) {
     # Literal SQL can include a direction, so we can't check it for NULLs
     return(win_over(ntile_sql, group, x %||% win_current_order()))
