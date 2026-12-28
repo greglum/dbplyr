@@ -1,5 +1,7 @@
 # dbplyr (development version)
 
+* `xor()` now generates SQL with the correct operator precedence, so `xor(TRUE, TRUE)` is false and `xor(TRUE, NA)` is `NULL`, instead of both being true (@greglum).
+
 # dbplyr 2.6.1
 
 ## Bug fixes

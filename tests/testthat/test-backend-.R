@@ -189,6 +189,23 @@ test_that("all and any translated correctly", {
 
 # binary/bitwise ---------------------------------------------------------------
 
+test_that("xor() matches R, including with composite operands", {
+  lgl <- c(TRUE, FALSE, NA)
+  db <- local_memdb_frame("df_xor", !!!expand.grid(x = lgl, y = lgl, z = lgl))
+
+  out <- db |>
+    mutate(
+      simple = xor(x, y),
+      composite = xor(x | y, z),
+      nested = x == xor(y, z)
+    ) |>
+    collect()
+
+  expect_equal(as.logical(out$simple), xor(out$x, out$y))
+  expect_equal(as.logical(out$composite), xor(out$x | out$y, out$z))
+  expect_equal(as.logical(out$nested), out$x == xor(out$y, out$z))
+})
+
 test_that("bitwise operations", {
   con <- dialect_ansi()
   expect_translation(con, bitwNot(x), '~("x")')

@@ -192,7 +192,7 @@ base_scalar <- sql_translator(
   `|` = sql_infix("OR"),
   `||` = sql_infix("OR"),
   xor = function(x, y) {
-    sql_glue("{x} OR {y} AND NOT ({x} AND {y})")
+    sql_glue("(({x} OR {y}) AND NOT (({x}) AND ({y})))")
   },
 
   # bitwise operators
